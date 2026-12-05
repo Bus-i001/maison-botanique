@@ -52,12 +52,11 @@ function shop(){return '<div class="sig">Shop</div><h2>The collection</h2><p cla
 function prod(id){var p=P.filter(function(x){return x.id==id})[0];if(!p)return home();
 return '<a href="#shop" class="eyebrow">← Back to shop</a><div class="split">'+img(p.k,p.n)+'<div><div class="eyebrow">'+p.c+'</div><h2>'+p.n+'</h2><p class="lead">'+p.d+' Fictional product.</p><div class="price">R'+p.p+'</div><button class="btn fill" data-add="'+p.id+'">Add to bag</button><p class="note">Fictional portfolio content. No real product exists.</p></div></div>'}
 
-function story(){var S=[["Ivory","#F4EFE8",""],["Oat","#E8E2D8",""],["Sand","#D8C8B9",""],["Sage","#77796B","d"],["Charcoal","#302D2A","d"]];
+function story(){
 return '<div class="sig">Our story</div><h1 style="font-size:clamp(2.2rem,8vw,3.8rem)">Rooted in Nature. Created with Care.</h1><p class="lead" style="margin-top:18px">At Maison Botanique, we believe skincare should feel simple, thoughtful and inspired by nature. Our concept celebrates botanical ingredients, mindful routines and the beauty of everyday self-care.</p>'+
 '<div class="split">'+img("story","Aloe vera plant","Botanical lifestyle")+'<div><h3>Our mission</h3><p>To imagine skincare that brings simplicity and calm to a daily routine.</p><h3 style="margin-top:18px">Why Maison Botanique was created</h3><p>It is a fictional brand created by Novelle Creative to show what thoughtful website design can look like.</p><h3 style="margin-top:18px">Our inspiration</h3><p>Botanical ingredients, calm routines and natural textures.</p></div></div>'+
 '<h2>Our proposed values</h2><div class="grid">'+V.map(function(v){return '<div class="val">'+IC[v[0]]+v[1]+'</div>'}).join('')+'</div>'+
-'<h2 style="margin-top:44px">Brand identity</h2><div class="grid"><div class="card"><h3>Theme</h3><p>Natural luxury: elegant, botanical, calm, minimal and modern.</p></div><div class="card"><h3>Audience</h3><p>Adults interested in skincare, gentle products and nature-inspired beauty.</p></div><div class="card"><h3>Personality</h3><p>Trustworthy, sophisticated, gentle and environmentally conscious.</p></div></div>'+
-'<div class="swatches">'+S.map(function(s){return '<div class="sw '+s[2]+'" style="background:'+s[1]+'"><b>'+s[0]+'</b><br>'+s[1]+'</div>'}).join('')+'</div>'}
+'<h2 style="margin-top:44px">Brand identity</h2><div class="grid"><div class="card"><h3>Theme</h3><p>Natural luxury: elegant, botanical, calm, minimal and modern.</p></div><div class="card"><h3>Audience</h3><p>Adults interested in skincare, gentle products and nature-inspired beauty.</p></div><div class="card"><h3>Personality</h3><p>Trustworthy, sophisticated, gentle and environmentally conscious.</p></div></div>'}
 
 function ingr(){return '<div class="sig">Ingredients</div><h2>Botanical favourites</h2><p class="note">General information only, not medical or clinical claims.</p><div class="grid">'+I.map(function(i){return '<div class="card">'+img(i[3],i[0])+'<h3>'+i[0]+'</h3><p>'+i[1]+'</p><p style="color:var(--sage)">'+i[2]+'</p></div>'}).join('')+'</div>'}
 function jour(){return '<div class="sig">Journal</div><h2>Notes on skincare</h2><div class="grid">'+J.map(function(a,i){return '<div class="card">'+img("j"+(i+1),a[0],"Cover image")+'<h3>'+a[0]+'</h3><p>'+a[1]+'</p><a class="btn" href="#article-'+(i+1)+'">Read more</a></div>'}).join('')+'</div>'}
@@ -70,6 +69,17 @@ function cont(){return '<div class="sig">Contact</div><h2>Say hello</h2><p class
 
 var T={home:["Home",home],shop:["Shop",shop],story:["Our Story",story],ingredients:["Ingredients",ingr],journal:["Journal",jour],contact:["Contact",cont]};
 var m=document.getElementById('m'),nav=document.getElementById('nav'),md=document.querySelector('meta[name=description]');
+var calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function reveal(){
+if(calm||!('IntersectionObserver' in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='0ms'},1300)}})},{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+document.querySelectorAll('#m .card,#m .val,#m .split>*,#m h2,#m .sig,#m .news,#m details,#m .note,#m .social').forEach(function(el){
+var i=[].indexOf.call(el.parentNode.children,el);el.style.transitionDelay=Math.min(i,5)*90+'ms';el.classList.add('rv');io.observe(el)})}
+
+window.addEventListener('scroll',function(){
+document.querySelector('header').classList.toggle('sc',window.scrollY>10);
+if(!calm){var hi=document.querySelector('.hero .img img');if(hi)hi.style.transform='translateY('+Math.min(window.scrollY*.08,40)+'px) scale(1.1)'}},{passive:true});
 
 function route(){var h=(location.hash||'#home').slice(1),t,html,k=h;
 if(h.indexOf('product-')===0){html=prod(h.split('-')[1]);t="Product";k='shop'}
@@ -80,7 +90,7 @@ m.innerHTML='<section class="page">'+html+'</section>';
 document.querySelectorAll('nav a').forEach(function(a){var on=a.getAttribute('href')==='#'+k;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 nav.classList.remove('open');
 if(location.hash==='#faq-section'){var f=document.getElementById('faq-section');if(f)f.scrollIntoView()}else window.scrollTo(0,0);
-document.title=t+' — Maison Botanique (fictional concept)';if(md)md.content=SEO[k]||SEO.home;wire()}
+document.title=t+' — Maison Botanique (fictional concept)';if(md)md.content=SEO[k]||SEO.home;wire();reveal()}
 
 function wire(){
 var nf=document.getElementById('nf');if(nf)nf.onsubmit=function(e){e.preventDefault();var v=document.getElementById('ne').value;document.getElementById('nm').textContent=/^\S+@\S+\.\S+$/.test(v)?"Thank you! This is a demonstration, no email was saved.":"Please enter a valid email address."};
